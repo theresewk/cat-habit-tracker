@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cat Habit Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* Material 3 Design System */
+    :root {
+      /* Colors */
+      --md-sys-color-primary: #6750a4;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #eaddff;
+      --md-sys-color-on-primary-container: #21005e;
+      --md-sys-color-secondary: #625b71;
+      --md-sys-color-on-secondary: #ffffff;
+      --md-sys-color-secondary-container: #e8def8;
+      --md-sys-color-on-secondary-container: #1d192b;
+      --md-sys-color-tertiary: #7d5260;
+      --md-sys-color-on-tertiary: #ffffff;
+      --md-sys-color-tertiary-container: #ffd8e4;
+      --md-sys-color-on-tertiary-container: #31111d;
+      --md-sys-color-error: #b3261e;
+      --md-sys-color-on-error: #ffffff;
+      --md-sys-color-error-container: #f9dedc;
+      --md-sys-color-on-error-container: #410e0b;
+      --md-sys-color-background: #fffbfe;
+      --md-sys-color-on-background: #1c1b1f;
+      --md-sys-color-surface: #fffbfe;
+      --md-sys-color-on-surface: #1c1b1f;
+      --md-sys-color-surface-variant: #e7e0ec;
+      --md-sys-color-on-surface-variant: #49454e;
+      --md-sys-color-outline: #79747e;
+      --md-sys-color-outline-variant: #cac7d0;
+      --md-sys-color-scrim: #000000;
+      --md-sys-color-shadow: #000000;
+
+      /* Elevation */
+      --md-elevation-level0: 0;
+      --md-elevation-level1: 0px 1px 3px rgba(0, 0, 0, 0.12), 0px 1px 2px rgba(0, 0, 0, 0.24);
+      --md-elevation-level2: 0px 3px 6px rgba(0, 0, 0, 0.15), 0px 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: var(--md-sys-color-background);
+      color: var(--md-sys-color-on-background);
+    }
+
+    /* Mobile-first: full width, no max-width constraint initially */
+    .app-container {
+      width: 100%;
+      min-height: 100vh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top App Bar */
+    .top-app-bar {
+      background: linear-gradient(135deg, var(--md-sys-color-primary) 0%, var(--md-sys-color-tertiary) 100%);
+      padding: 16px 16px;
+      color: var(--md-sys-color-on-primary);
+      flex-shrink: 0;
+    }
+
+    .top-app-bar h1 {
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Filter Card - At the top on mobile */
+    .filter-card {
+      background-color: var(--md-sys-color-surface-variant);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--md-elevation-level1);
+      order: 1;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .md-select {
+      padding: 12px 12px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: 8px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      background-color: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      cursor: pointer;
+    }
+
+    .md-select:focus {
+      outline: none;
+      border-color: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 3px rgba(103, 80, 164, 0.12);
+    }
+
+    /* Action Buttons - Stack vertically on mobile */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      order: 2;
+    }
+
+    .md-button {
+      padding: 16px 12px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: var(--md-elevation-level1);
+    }
+
+    .md-button:active {
+      transform: scale(0.95);
+      box-shadow: var(--md-elevation-level1);
+    }
+
+    .md-button .material-icons {
+      font-size: 28px;
+    }
+
+    .md-button.primary {
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .md-button.secondary {
+      background-color: var(--md-sys-color-secondary);
+      color: var(--md-sys-color-on-secondary);
+    }
+
+    .md-button.tertiary {
+      background-color: var(--md-sys-color-tertiary);
+      color: var(--md-sys-color-on-tertiary);
+    }
+
+    /* Timeline - Vertical layout */
+    .timeline-container {
+      order: 3;
+      margin-bottom: 32px;
+    }
+
+    .timeline-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 16px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    /* Vertical line connecting dots */
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: var(--md-sys-color-outline-variant);
+      z-index: 0;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 16px;
+      padding: 12px 0;
+    }
+
+    /* Timeline dot */
+    .timeline-dot {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--md-sys-color-primary-container);
+      border: 4px solid var(--md-sys-color-background);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      color: var(--md-sys-color-on-primary-container);
+      font-weight: 700;
+      font-size: 24px;
+      box-shadow: var(--md-elevation-level1);
+    }
+
+    .timeline-dot.poop {
+      background-color: #d7ccc8;
+      color: #3e2723;
+    }
+
+    .timeline-dot.pee {
+      background-color: #fff9c4;
+      color: #f57f17;
+    }
+
+    .timeline-dot.eat {
+      background-color: #ffccbc;
+      color: #d84315;
+    }
+
+    .timeline-dot.sleep {
+      background-color: #ede7f6;
+      color: #4527a0;
+    }
+
+    /* Timeline content */
+    .timeline-content {
+      flex: 1;
+      padding: 12px;
+      background-color: var(--md-sys-color-surface);
+      border-radius: 8px;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .timeline-event-type {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-sys-color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .timeline-time {
+      font-size: 12px;
+      color: var(--md-sys-color-on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timeline-details {
+      font-size: 13px;
+      color: var(--md-sys-color-on-surface);
+      line-height: 1.4;
+    }
+
+    .timeline-detail-item {
+      padding: 2px 0;
+    }
+
+    .timeline-detail-label {
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .empty-state .material-icons {
+      font-size: 56px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* Snackbar */
+    .snackbar {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .snackbar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .snackbar.success {
+      background-color: #1b5e20;
+      color: #ffffff;
+    }
+
+    .snackbar.error {
+      background-color: var(--md-sys-color-error);
+      color: var(--md-sys-color-on-error);
+    }
+
+    /* Tablet & Desktop adjustments */
+    @media (min-width: 600px) {
+      .main-content {
+        padding: 24px;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      .action-buttons {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .md-button {
+        padding: 12px 8px;
+        font-size: 11px;
+      }
+
+      .md-button .material-icons {
+        font-size: 24px;
+      }
+
+      .top-app-bar h1 {
+        font-size: 28px;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .main-content {
+        max-width: 800px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top App Bar -->
+    <div class="top-app-bar">
+      <h1><span class="material-icons">pets</span>Cat Habit Tracker</h1>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Filter Card - Top -->
+      <div class="filter-card">
+        <div class="filter-field">
+          <label class="filter-label">Filter Events</label>
+          <select id="filterType" class="md-select">
+            <option value="">All Events</option>
+            <option value="poop">Poop</option>
+            <option value="pee">Pee</option>
+            <option value="eat">Eat</option>
+            <option value="sleep">Sleep</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="md-button primary" onclick="recordEvent('poop')">
+          <span class="material-icons">wc</span>Poop
+        </button>
+        <button class="md-button secondary" onclick="recordEvent('pee')">
+          <span class="material-icons">opacity</span>Pee
+        </button>
+        <button class="md-button tertiary" onclick="recordEvent('eat')">
+          <span class="material-icons">restaurant</span>Eat
+        </button>
+        <button class="md-button primary" onclick="recordEvent('sleep')">
+          <span class="material-icons">bedtime</span>Sleep
+        </button>
+      </div>
+
+      <!-- Timeline -->
+      <div class="timeline-container">
+        <div class="timeline-title">Recent Activity</div>
+        <div class="timeline" id="timelineList">
+          <div class="empty-state">
+            <span class="material-icons">history</span>
+            <p class="empty-state-text">No events recorded yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Snackbar -->
+  <div id="snackbar" class="snackbar"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
